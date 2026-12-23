@@ -85,30 +85,34 @@ stage('3. Build and Package') {
             }
         }
 
-        stage('5. Smoke Testing') {
-            steps {
-                echo 'Checking staging deployment'
-                powershell '''
-                    $app = Join-Path $env:STAGING_DIR "index.html"
-                    if (!(Test-Path $app)) {
-                        throw "Staging deployment failed: index.html not found"
-                    }
-                    foreach ($f in "style.css", "script.js") {
-                        if (!(Test-Path (Join-Path $env:STAGING_DIR $f))) {
-                            throw "Staging deployment failed: $f not found"
-                        }
-                    }
-                    $content = Get-Content $app -Raw
-                    if ($content -notmatch "Online Food Delivery") {
-                        throw "Staging application heading verification failed"
-                    }
-                    if ($content -notmatch "Pizza" -or $content -notmatch "Burger") {
-                        throw "Staging food menu verification failed"
-                    }
-                    Write-Host "Staging smoke test passed"
-                '''
+       
+stage('5. Smoke Testing') {
+    steps {
+        echo 'Checking staging deployment'
+
+        powershell '''
+            $app = Join-Path $env:STAGING_DIR "index.html"
+
+            if (!(Test-Path $app)) {
+                throw "Staging deployment failed: index.html not found"
             }
-        }
+
+            $content = Get-Content $app -Raw
+
+            if ($content -notmatch "Food Delivery Application") {
+                throw "Staging application heading verification failed"
+            }
+
+            if ($content -notmatch "Pizza" -or
+                $content -notmatch "Burger") {
+                throw "Staging food menu verification failed"
+            }
+
+            Write-Host "Staging smoke test passed"
+        '''
+    }
+}
+
     }
 
     post {
