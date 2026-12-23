@@ -45,19 +45,29 @@ stage('2. Validation') {
 }
 
 
-        stage('3. Build and Package') {
-            steps {
-                echo 'Creating application package'
-                powershell '''
-                    if (Test-Path "food-delivery.zip") {
-                        Remove-Item "food-delivery.zip" -Force
-                    }
-                    Compress-Archive -Path "index.html", "style.css", "script.js" -DestinationPath "food-delivery.zip" -Force
-                    Write-Host "Application package created"
-                '''
-                archiveArtifacts artifacts: 'food-delivery.zip', fingerprint: true
+       
+stage('3. Build and Package') {
+    steps {
+        echo 'Creating application package'
+
+        powershell '''
+            if (Test-Path "food-delivery.zip") {
+                Remove-Item "food-delivery.zip" -Force
             }
-        }
+
+            Compress-Archive `
+                -Path "index.html" `
+                -DestinationPath "food-delivery.zip" `
+                -Force
+
+            Write-Host "Application package created"
+        '''
+
+        archiveArtifacts artifacts: 'food-delivery.zip',
+                         fingerprint: true
+    }
+}
+
 
         stage('4. Deploy to Staging') {
             steps {
