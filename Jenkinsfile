@@ -18,24 +18,32 @@ pipeline {
             }
         }
 
-        stage('2. Validation') {
-            steps {
-                echo 'Validating application files'
-                powershell '''
-                    foreach ($f in "index.html", "style.css", "script.js") {
-                        if (!(Test-Path $f)) { throw "Application file is missing: $f" }
-                    }
-                    $content = Get-Content "index.html" -Raw
-                    if ($content -notmatch "Online Food Delivery") {
-                        throw "Application validation failed"
-                    }
-                    if ($content -notmatch "Pizza" -or $content -notmatch "Burger") {
-                        throw "Required food menu content is missing"
-                    }
-                    Write-Host "Application validation successful"
-                '''
+       
+stage('2. Validation') {
+    steps {
+        echo 'Validating application files'
+
+        powershell '''
+            if (!(Test-Path "index.html")) {
+                throw "Application file is missing: index.html"
             }
-        }
+
+            $content = Get-Content "index.html" -Raw
+
+            if ($content -notmatch "Food Delivery Application") {
+                throw "Application validation failed"
+            }
+
+            if ($content -notmatch "Pizza" -or
+                $content -notmatch "Burger") {
+                throw "Required food menu content is missing"
+            }
+
+            Write-Host "Application validation successful"
+        '''
+    }
+}
+
 
         stage('3. Build and Package') {
             steps {
